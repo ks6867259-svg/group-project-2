@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopsie | Product Listing</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background: linear-gradient(135deg,#f8f5f0,#cfe8d8,#b08968);
+  min-height:100vh;
+  padding-bottom:50px;
+  animation: fadeIn 1.2s ease-in;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ---------- COVER PAGE ---------- */
+.cover{
+  text-align:center;
+  padding:60px 20px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(10px);
+}
+
+.cover h1{
+  font-size:42px;
+  color:#6f4e37;
+}
+
+.cover p{
+  margin-top:10px;
+  font-size:18px;
+  color:#3a5a40;
+}
+
+/* ---------- HEADER ---------- */
+header{
+  text-align:center;
+  padding:20px;
+}
+
+header h2{
+  font-size:30px;
+  color:#6f4e37;
+}
+
+/* ---------- FILTERS ---------- */
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:15px;
+  margin:20px;
+}
+
+.filters input,
+.filters select{
+  padding:10px 15px;
+  border-radius:20px;
+  border:none;
+  outline:none;
+  background:#ffffffcc;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  transition:0.3s;
+}
+
+.filters input:focus,
+.filters select:focus{
+  box-shadow:0 0 8px #a3c9a8;
+}
+
+/* ---------- PRODUCTS ---------- */
+.product-container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:25px;
+  padding:20px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 10px 20px rgba(0,0,0,0.1);
+  transition:0.4s ease;
+  animation: floatUp 0.8s ease;
+}
+
+@keyframes floatUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 15px 30px rgba(0,0,0,0.2);
+}
+
+.card img{
+  width:100%;
+  border-radius:15px;
+}
+
+.card button{
+  margin-top:10px;
+  padding:8px 15px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  background:#a3c9a8;
+  color:#fff;
+  transition:0.3s;
+}
+
+.card button:hover{
+  background:#6f4e37;
+  box-shadow:0 0 10px #a3c9a8;
+}
+
+/* ---------- CART ---------- */
+.cart{
+  background:white;
+  margin:30px;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.1);
+}
+
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:10px 0;
+}
+
+.quantity button{
+  padding:4px 10px;
+  border:none;
+  border-radius:8px;
+  background:#cfe8d8;
+  cursor:pointer;
+}
+
+.remove{
+  background:#b08968;
+  color:white;
+  padding:5px 10px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.total{
+  text-align:right;
+  font-weight:bold;
+  margin-top:15px;
+  font-size:18px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Shopsie</h1>
+  <p>Get everything you want under one roof.</p>
+</div>
+
+<header>
+  <h2>Shop Products</h2>
+</header>
+
+<div class="filters">
+  <input type="text" id="search" placeholder="Search products...">
+
+  <select id="category">
+    <option value="">All Categories</option>
+    <option value="Electronics">Electronics</option>
+    <option value="Fashion">Fashion</option>
+    <option value="Accessories">Accessories</option>
+    <option value="Home Decor">Home Decor</option>
+    <option value="Stationery">Stationery</option>
+  </select>
+
+  <div>
+    <label>Max Price: ₹<span id="priceValue">3000</span></label><br>
+    <input type="range" id="priceRange" min="100" max="3000" value="3000">
+  </div>
+</div>
+
+<div class="product-container" id="productList"></div>
+
+<div class="cart">
+  <h3>Shopping Cart</h3>
+  <div id="cartItems"></div>
+  <div class="total">Total: ₹<span id="total">0</span></div>
+</div>
+
+<script>
+
+const products = [
+  {id:1,name:"Smart Watch",price:1999,category:"Electronics",image:"https://via.placeholder.com/200"},
+  {id:2,name:"Headphones",price:1499,category:"Electronics",image:"https://via.placeholder.com/200"},
+  {id:3,name:"Bluetooth Speaker",price:1799,category:"Electronics",image:"https://via.placeholder.com/200"},
+  {id:4,name:"Wireless Mouse",price:699,category:"Electronics",image:"https://via.placeholder.com/200"},
+  {id:5,name:"Shoes",price:2499,category:"Fashion",image:"https://via.placeholder.com/200"},
+  {id:6,name:"T-Shirt",price:599,category:"Fashion",image:"https://via.placeholder.com/200"},
+  {id:7,name:"Denim Jacket",price:1999,category:"Fashion",image:"https://via.placeholder.com/200"},
+  {id:8,name:"Hoodie",price:1499,category:"Fashion",image:"https://via.placeholder.com/200"},
+  {id:9,name:"Sunglasses",price:799,category:"Accessories",image:"https://via.placeholder.com/200"},
+  {id:10,name:"Backpack",price:999,category:"Accessories",image:"https://via.placeholder.com/200"},
+  {id:11,name:"Wallet",price:499,category:"Accessories",image:"https://via.placeholder.com/200"},
+  {id:12,name:"Wrist Band",price:299,category:"Accessories",image:"https://via.placeholder.com/200"},
+  {id:13,name:"Table Lamp",price:1299,category:"Home Decor",image:"https://via.placeholder.com/200"},
+  {id:14,name:"Wall Art Frame",price:899,category:"Home Decor",image:"https://via.placeholder.com/200"},
+  {id:15,name:"Indoor Plant",price:599,category:"Home Decor",image:"https://via.placeholder.com/200"},
+  {id:16,name:"Candle Set",price:499,category:"Home Decor",image:"https://via.placeholder.com/200"},
+  {id:17,name:"Notebook Set",price:349,category:"Stationery",image:"https://via.placeholder.com/200"},
+  {id:18,name:"Pen Stand",price:249,category:"Stationery",image:"https://via.placeholder.com/200"},
+  {id:19,name:"Highlighter Pack",price:199,category:"Stationery",image:"https://via.placeholder.com/200"},
+  {id:20,name:"Desk Organizer",price:599,category:"Stationery",image:"https://via.placeholder.com/200"}
+];
+
+let cart=[];
+
+const productList=document.getElementById("productList");
+const cartItems=document.getElementById("cartItems");
+const totalDisplay=document.getElementById("total");
+
+function displayProducts(){
+  const search=document.getElementById("search").value.toLowerCase();
+  const category=document.getElementById("category").value;
+  const maxPrice=parseInt(document.getElementById("priceRange").value);
+  document.getElementById("priceValue").textContent=maxPrice;
+
+  productList.innerHTML="";
+
+  const filtered=products.filter(p=>
+    p.name.toLowerCase().includes(search)&&
+    p.price<=maxPrice&&
+    (category===""||p.category===category)
+  );
+
+  filtered.forEach(product=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`
+      <img src="${product.image}">
+      <h3>${product.name}</h3>
+      <p>${product.category}</p>
+      <p>₹${product.price}</p>
+      <button onclick="addToCart(${product.id})">Add to Cart</button>
+    `;
+    productList.appendChild(card);
+  });
+}
+
+function addToCart(id){
+  const product=products.find(p=>p.id===id);
+  const existing=cart.find(item=>item.id===id);
+  if(existing) existing.quantity++;
+  else cart.push({...product,quantity:1});
+  updateCart();
+}
+
+function updateCart(){
+  cartItems.innerHTML="";
+  let total=0;
+
+  cart.forEach(item=>{
+    total+=item.price*item.quantity;
+    const div=document.createElement("div");
+    div.className="cart-item";
+    div.innerHTML=`
+      <div>
+        <strong>${item.name}</strong><br>
+        ₹${item.price}
+      </div>
+      <div class="quantity">
+        <button onclick="changeQty(${item.id},-1)">-</button>
+        ${item.quantity}
+        <button onclick="changeQty(${item.id},1)">+</button>
+      </div>
+      <button class="remove" onclick="removeItem(${item.id})">Remove</button>
+    `;
+    cartItems.appendChild(div);
+  });
+
+  totalDisplay.textContent=total;
+}
+
+function changeQty(id,change){
+  const item=cart.find(i=>i.id===id);
+  if(!item) return;
+  item.quantity+=change;
+  if(item.quantity<1) item.quantity=1;
+  updateCart();
+}
+
+function removeItem(id){
+  cart=cart.filter(item=>item.id!==id);
+  updateCart();
+}
+
+document.getElementById("search").addEventListener("input",displayProducts);
+document.getElementById("category").addEventListener("change",displayProducts);
+document.getElementById("priceRange").addEventListener("input",displayProducts);
+
+displayProducts();
+
+</script>
+
+</body>
+</html>
